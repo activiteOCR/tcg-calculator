@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur de Coûts TCG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            color: #555;
+            font-weight: 500;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-wrapper input[type="number"] {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .input-wrapper input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .input-wrapper input[type="range"] {
+            flex: 2;
+        }
+        
+        .unit {
+            color: #888;
+            font-size: 0.9em;
+            min-width: 20px;
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .result-box h3 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .result-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .breakdown {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        
+        .breakdown-item.total {
+            font-weight: bold;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            margin-top: 8px;
+        }
+        
+        .scenario-controls {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .scenario-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .summary-item {
+            text-align: center;
+        }
+        
+        .summary-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .summary-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .range-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+        }
+        
+        .range-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+        }
+        
+        .cost-params-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .cost-params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .chart-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        
+        .chart-title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+        
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 250px;
+            padding: 10px;
+            position: relative;
+        }
+        
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            max-width: 150px;
+        }
+        
+        .bar {
+            width: 60px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.5) 100%);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+            min-height: 20px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10px;
+        }
+        
+        .bar:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .bar-value {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .bar-label {
+            margin-top: 10px;
+            font-size: 0.85em;
+            text-align: center;
+            opacity: 0.95;
+        }
+        
+        .chart-grid-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255,255,255,0.2);
+            z-index: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Calculateur de Coûts TCG</h1>
+        
+        <!-- Scenarios -->
+        <div class="scenario-controls">
+            <h2>Scénarios Prédéfinis</h2>
+            <div class="scenario-buttons">
+                <button class="btn btn-primary" onclick="loadScenario('default')">Scénario Par Défaut</button>
+                <button class="btn btn-secondary" onclick="loadScenario('premium')">Édition Premium</button>
+                <button class="btn btn-secondary" onclick="loadScenario('budget')">Édition Budget</button>
+                <button class="btn btn-secondary" onclick="saveScenario()">💾 Sauvegarder Scénario</button>
+            </div>
+        </div>
+        
+        <!-- Cost Parameters - Now positioned after Scenarios -->
+        <div class="cost-params-card">
+            <h2>💰 Paramètres de Coûts Unitaires</h2>
+            <div class="cost-params-grid">
+                <div class="input-group">
+                    <label>Coût Carte Normale (€)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="cost-normal" min="0" max="1" step="0.01" value="0.08" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Coût Effet Holographique (€)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="cost-holo" min="0" max="1" step="0.01" value="0.20" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Coût Puce NFC (€)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="cost-nfc" min="0" max="1" step="0.01" value="0.30" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Configuration Grid -->
+        <div class="cards-grid">
+            <!-- Starter Deck Configuration -->
+            <div class="card">
+                <h2>⚡ Configuration Starter Deck</h2>
+                
+                <div class="input-group">
+                    <label>Cartes Communes (non-holo)</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="sd-common-qty" min="0" max="50" value="30" oninput="updateValue('sd-common-qty', this.value); calculate()">
+                        <input type="number" id="sd-common-qty-num" min="0" max="50" value="30" oninput="updateSlider('sd-common-qty', this.value); calculate()">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Cartes Peu Communes (non-holo)</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="sd-uncommon-qty" min="0" max="30" value="20" oninput="updateValue('sd-uncommon-qty', this.value); calculate()">
+                        <input type="number" id="sd-uncommon-qty-num" min="0" max="30" value="20" oninput="updateSlider('sd-uncommon-qty', this.value); calculate()">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Cartes Rares (non-holo)</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="sd-rare-qty" min="0" max="20" value="7" oninput="updateValue('sd-rare-qty', this.value); calculate()">
+                        <input type="number" id="sd-rare-qty-num" min="0" max="20" value="7" oninput="updateSlider('sd-rare-qty', this.value); calculate()">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Cartes Rares (holo)</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="sd-rare-holo-qty" min="0" max="10" value="2" oninput="updateValue('sd-rare-holo-qty', this.value); calculate()">
+                        <input type="number" id="sd-rare-holo-qty-num" min="0" max="10" value="2" oninput="updateSlider('sd-rare-holo-qty', this.value); calculate()">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Cartes Ultra-Rares (holo + NFC)</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="sd-ultrarare-qty" min="0" max="5" value="1" oninput="updateValue('sd-ultrarare-qty', this.value); calculate()">
+                        <input type="number" id="sd-ultrarare-qty-num" min="0" max="5" value="1" oninput="updateSlider('sd-ultrarare-qty', this.value); calculate()">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Coût Packaging Deck (€)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="sd-packaging" min="0" max="10" step="0.01" value="2.05" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="result-box">
+                    <h3>Coût Total Starter Deck</h3>
+                    <div class="result-value" id="sd-total">7.75 €</div>
+                    <div class="breakdown" id="sd-breakdown"></div>
+                </div>
+            </div>
+            
+            <!-- Booster Configuration -->
+            <div class="card">
+                <h2>🎲 Configuration Boosters</h2>
+                
+                <div class="input-group">
+                    <label>Cartes Normales par Booster</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="b-normal-qty" min="5" max="15" value="9" oninput="updateValue('b-normal-qty', this.value); calculate()">
+                        <input type="number" id="b-normal-qty-num" min="5" max="15" value="9" oninput="updateSlider('b-normal-qty', this.value); calculate()">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Ratio Boosters avec NFC (1 sur X)</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="b-nfc-ratio" min="2" max="10" value="4" oninput="updateValue('b-nfc-ratio', this.value); calculate()">
+                        <input type="number" id="b-nfc-ratio-num" min="2" max="10" value="4" oninput="updateSlider('b-nfc-ratio', this.value); calculate()">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Coût Packaging Booster (€)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="b-packaging" min="0" max="1" step="0.01" value="0.12" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Quantité de Boosters à Produire</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="b-quantity" min="100" max="10000" step="100" value="2000" oninput="updateValue('b-quantity', this.value); calculate()">
+                        <input type="number" id="b-quantity-num" min="100" max="10000" step="100" value="2000" oninput="updateSlider('b-quantity', this.value); calculate()">
+                    </div>
+                </div>
+                
+                <div class="result-box">
+                    <h3>Coûts Boosters</h3>
+                    <div class="result-value" id="b-avg-cost">1.20 €</div>
+                    <div class="breakdown">
+                        <div class="breakdown-item">
+                            <span>Booster sans NFC:</span>
+                            <span id="b-without-nfc">1.12 €</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <span>Booster avec NFC:</span>
+                            <span id="b-with-nfc">1.42 €</span>
+                        </div>
+                        <div class="breakdown-item total">
+                            <span>Total pour <span id="b-qty-display">2000</span> boosters:</span>
+                            <span id="b-total">2390 €</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Summary with Chart -->
+        <div class="summary-card">
+            <h2>📊 Résumé de Production</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">Coût Starter Deck</div>
+                    <div class="summary-value" id="summary-sd">7.75 €</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Coût Moyen Booster</div>
+                    <div class="summary-value" id="summary-booster">1.20 €</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Production Totale</div>
+                    <div class="summary-value" id="summary-total">2397.75 €</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Marge Suggérée (×2.5)</div>
+                    <div class="summary-value" id="summary-margin">5994.38 €</div>
+                </div>
+            </div>
+            
+            <!-- Bar Chart -->
+            <div class="chart-container">
+                <div class="chart-title">Visualisation des Coûts</div>
+                <div class="bar-chart" id="cost-chart">
+                    <div class="chart-grid-line" style="bottom: 20%;"></div>
+                    <div class="chart-grid-line" style="bottom: 40%;"></div>
+                    <div class="chart-grid-line" style="bottom: 60%;"></div>
+                    <div class="chart-grid-line" style="bottom: 80%;"></div>
+                    
+                    <div class="bar-group">
+                        <div class="bar" id="bar-sd" style="height: 50px;">
+                            <span class="bar-value">7.75 €</span>
+                        </div>
+                        <div class="bar-label">Starter Deck</div>
+                    </div>
+                    
+                    <div class="bar-group">
+                        <div class="bar" id="bar-booster" style="height: 30px;">
+                            <span class="bar-value">1.20 €</span>
+                        </div>
+                        <div class="bar-label">Booster Unitaire</div>
+                    </div>
+                    
+                    <div class="bar-group">
+                        <div class="bar" id="bar-total" style="height: 180px;">
+                            <span class="bar-value">2398 €</span>
+                        </div>
+                        <div class="bar-label">Production Totale</div>
+                    </div>
+                    
+                    <div class="bar-group">
+                        <div class="bar" id="bar-margin" style="height: 220px;">
+                            <span class="bar-value">5994 €</span>
+                        </div>
+                        <div class="bar-label">Prix de Vente (×2.5)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function updateValue(id, value) {
+            document.getElementById(id + '-num').value = value;
+        }
+        
+        function updateSlider(id, value) {
+            document.getElementById(id).value = value;
+        }
+        
+        function updateChart(sdTotal, avgBoosterCost, totalProduction, margin) {
+            // Calculate relative heights for the bars
+            const maxValue = Math.max(sdTotal, avgBoosterCost * 10, totalProduction, margin);
+            const chartHeight = 230; // Maximum height in pixels
+            
+            // Update bar heights and values
+            const sdBar = document.getElementById('bar-sd');
+            const boosterBar = document.getElementById('bar-booster');
+            const totalBar = document.getElementById('bar-total');
+            const marginBar = document.getElementById('bar-margin');
+            
+            // Calculate proportional heights
+            sdBar.style.height = Math.max(20, (sdTotal / maxValue) * chartHeight) + 'px';
+            sdBar.querySelector('.bar-value').textContent = sdTotal.toFixed(2) + ' €';
+            
+            boosterBar.style.height = Math.max(20, (avgBoosterCost * 10 / maxValue) * chartHeight) + 'px';
+            boosterBar.querySelector('.bar-value').textContent = avgBoosterCost.toFixed(2) + ' €';
+            
+            totalBar.style.height = Math.max(20, (totalProduction / maxValue) * chartHeight) + 'px';
+            totalBar.querySelector('.bar-value').textContent = Math.round(totalProduction) + ' €';
+            
+            marginBar.style.height = Math.max(20, (margin / maxValue) * chartHeight) + 'px';
+            marginBar.querySelector('.bar-value').textContent = Math.round(margin) + ' €';
+        }
+        
+        function calculate() {
+            // Get cost parameters
+            const costNormal = parseFloat(document.getElementById('cost-normal').value);
+            const costHolo = parseFloat(document.getElementById('cost-holo').value);
+            const costNFC = parseFloat(document.getElementById('cost-nfc').value);
+            
+            // Calculate Starter Deck
+            const sdCommonQty = parseInt(document.getElementById('sd-common-qty').value);
+            const sdUncommonQty = parseInt(document.getElementById('sd-uncommon-qty').value);
+            const sdRareQty = parseInt(document.getElementById('sd-rare-qty').value);
+            const sdRareHoloQty = parseInt(document.getElementById('sd-rare-holo-qty').value);
+            const sdUltrarareQty = parseInt(document.getElementById('sd-ultrarare-qty').value);
+            const sdPackaging = parseFloat(document.getElementById('sd-packaging').value);
+            
+            const sdCommonCost = sdCommonQty * costNormal;
+            const sdUncommonCost = sdUncommonQty * costNormal;
+            const sdRareCost = sdRareQty * costNormal;
+            const sdRareHoloCost = sdRareHoloQty * (costNormal + costHolo);
+            const sdUltraRareCost = sdUltrarareQty * (costNormal + costHolo + costNFC);
+            const sdTotal = sdCommonCost + sdUncommonCost + sdRareCost + sdRareHoloCost + sdUltraRareCost + sdPackaging;
+            
+            // Update Starter Deck display
+            document.getElementById('sd-total').textContent = sdTotal.toFixed(2) + ' €';
+            
+            // Create breakdown
+            let sdBreakdown = `
+                <div class="breakdown-item">
+                    <span>${sdCommonQty} communes:</span>
+                    <span>${sdCommonCost.toFixed(2)} €</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>${sdUncommonQty} peu communes:</span>
+                    <span>${sdUncommonCost.toFixed(2)} €</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>${sdRareQty} rares:</span>
+                    <span>${sdRareCost.toFixed(2)} €</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>${sdRareHoloQty} rares holo:</span>
+                    <span>${sdRareHoloCost.toFixed(2)} €</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>${sdUltrarareQty} ultra-rares:</span>
+                    <span>${sdUltraRareCost.toFixed(2)} €</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>Packaging:</span>
+                    <span>${sdPackaging.toFixed(2)} €</span>
+                </div>
+            `;
+            document.getElementById('sd-breakdown').innerHTML = sdBreakdown;
+            
+            // Calculate Boosters
+            const bNormalQty = parseInt(document.getElementById('b-normal-qty').value);
+            const bNfcRatio = parseInt(document.getElementById('b-nfc-ratio').value);
+            const bPackaging = parseFloat(document.getElementById('b-packaging').value);
+            const bQuantity = parseInt(document.getElementById('b-quantity').value);
+            
+            // Booster without NFC
+            const boosterWithoutNFC = (bNormalQty * costNormal) + (costNormal + costHolo) + bPackaging;
+            
+            // Booster with NFC
+            const boosterWithNFC = (bNormalQty * costNormal) + (costNormal + costHolo + costNFC) + bPackaging;
+            
+            // Average cost
+            const avgBoosterCost = ((boosterWithoutNFC * (bNfcRatio - 1)) + boosterWithNFC) / bNfcRatio;
+            const totalBoostersCost = avgBoosterCost * bQuantity;
+            
+            // Update Booster display
+            document.getElementById('b-without-nfc').textContent = boosterWithoutNFC.toFixed(2) + ' €';
+            document.getElementById('b-with-nfc').textContent = boosterWithNFC.toFixed(2) + ' €';
+            document.getElementById('b-avg-cost').textContent = avgBoosterCost.toFixed(2) + ' €';
+            document.getElementById('b-qty-display').textContent = bQuantity;
+            document.getElementById('b-total').textContent = totalBoostersCost.toFixed(0) + ' €';
+            
+            // Calculate totals
+            const totalProduction = sdTotal + totalBoostersCost;
+            const margin = totalProduction * 2.5;
+            
+            // Update Summary
+            document.getElementById('summary-sd').textContent = sdTotal.toFixed(2) + ' €';
+            document.getElementById('summary-booster').textContent = avgBoosterCost.toFixed(2) + ' €';
+            document.getElementById('summary-total').textContent = totalProduction.toFixed(2) + ' €';
+            document.getElementById('summary-margin').textContent = margin.toFixed(2) + ' €';
+            
+            // Update Chart
+            updateChart(sdTotal, avgBoosterCost, totalProduction, margin);
+        }
+        
+        function loadScenario(type) {
+            const scenarios = {
+                'default': {
+                    'sd-common-qty': 30,
+                    'sd-uncommon-qty': 20,
+                    'sd-rare-qty': 7,
+                    'sd-rare-holo-qty': 2,
+                    'sd-ultrarare-qty': 1,
+                    'sd-packaging': 2.05,
+                    'b-normal-qty': 9,
+                    'b-nfc-ratio': 4,
+                    'b-packaging': 0.12,
+                    'b-quantity': 2000,
+                    'cost-normal': 0.08,
+                    'cost-holo': 0.20,
+                    'cost-nfc': 0.30
+                },
+                'premium': {
+                    'sd-common-qty': 25,
+                    'sd-uncommon-qty': 20,
+                    'sd-rare-qty': 10,
+                    'sd-rare-holo-qty': 4,
+                    'sd-ultrarare-qty': 2,
+                    'sd-packaging': 3.50,
+                    'b-normal-qty': 8,
+                    'b-nfc-ratio': 3,
+                    'b-packaging': 0.20,
+                    'b-quantity': 1000,
+                    'cost-normal': 0.10,
+                    'cost-holo': 0.25,
+                    'cost-nfc': 0.40
+                },
+                'budget': {
+                    'sd-common-qty': 35,
+                    'sd-uncommon-qty': 20,
+                    'sd-rare-qty': 5,
+                    'sd-rare-holo-qty': 1,
+                    'sd-ultrarare-qty': 0,
+                    'sd-packaging': 1.50,
+                    'b-normal-qty': 10,
+                    'b-nfc-ratio': 8,
+                    'b-packaging': 0.08,
+                    'b-quantity': 5000,
+                    'cost-normal': 0.06,
+                    'cost-holo': 0.15,
+                    'cost-nfc': 0.25
+                }
+            };
+            
+            const scenario = scenarios[type];
+            for (const [key, value] of Object.entries(scenario)) {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.value = value;
+                    if (element.type === 'range') {
+                        updateValue(key, value);
+                    }
+                }
+            }
+            
+            calculate();
+        }
+        
+        function saveScenario() {
+            const config = {
+                'sd-common-qty': document.getElementById('sd-common-qty').value,
+                'sd-uncommon-qty': document.getElementById('sd-uncommon-qty').value,
+                'sd-rare-qty': document.getElementById('sd-rare-qty').value,
+                'sd-rare-holo-qty': document.getElementById('sd-rare-holo-qty').value,
+                'sd-ultrarare-qty': document.getElementById('sd-ultrarare-qty').value,
+                'sd-packaging': document.getElementById('sd-packaging').value,
+                'b-normal-qty': document.getElementById('b-normal-qty').value,
+                'b-nfc-ratio': document.getElementById('b-nfc-ratio').value,
+                'b-packaging': document.getElementById('b-packaging').value,
+                'b-quantity': document.getElementById('b-quantity').value,
+                'cost-normal': document.getElementById('cost-normal').value,
+                'cost-holo': document.getElementById('cost-holo').value,
+                'cost-nfc': document.getElementById('cost-nfc').value
+            };
+            
+            const jsonStr = JSON.stringify(config, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'tcg-scenario.json';
+            a.click();
+        }
+        
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
