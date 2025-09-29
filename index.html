@@ -485,31 +485,160 @@
             </div>
         </div>
         
-        <!-- Summary with Chart -->
+        <!-- Financial Analysis Section -->
+        <div class="cards-grid" style="margin-bottom: 20px;">
+            <!-- Sales Configuration -->
+            <div class="card">
+                <h2>💸 Paramètres de Vente</h2>
+                
+                <div class="input-group">
+                    <label>Prix de Vente Starter Deck (€)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="sale-sd-price" min="0" max="100" step="0.01" value="19.99" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Quantité Starter Decks Vendus</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="sale-sd-qty" min="0" max="1000" step="10" value="100" oninput="updateValue('sale-sd-qty', this.value); calculate()">
+                        <input type="number" id="sale-sd-qty-num" min="0" max="1000" value="100" oninput="updateSlider('sale-sd-qty', this.value); calculate()">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Prix de Vente Booster (€)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="sale-b-price" min="0" max="20" step="0.01" value="3.99" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Quantité Boosters Vendus</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="sale-b-qty" min="0" max="10000" step="100" value="2000" oninput="updateValue('sale-b-qty', this.value); calculate()">
+                        <input type="number" id="sale-b-qty-num" min="0" max="10000" value="2000" oninput="updateSlider('sale-b-qty', this.value); calculate()">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Fixed Costs Configuration -->
+            <div class="card">
+                <h2>🏢 Coûts Fixes & Autres Frais</h2>
+                
+                <div class="input-group">
+                    <label>Loyer / Infrastructure (€/mois)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="fixed-rent" min="0" max="10000" step="10" value="500" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Salaires & Charges (€/mois)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="fixed-salaries" min="0" max="50000" step="100" value="2000" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Marketing & Communication (€/mois)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="fixed-marketing" min="0" max="10000" step="50" value="300" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Transport & Logistique (€/mois)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="fixed-logistics" min="0" max="5000" step="50" value="200" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>Autres Frais Variables (€/mois)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="fixed-other" min="0" max="5000" step="50" value="100" oninput="calculate()">
+                        <span class="unit">€</span>
+                    </div>
+                </div>
+                
+                <div class="result-box">
+                    <h3>Total Coûts Fixes Mensuels</h3>
+                    <div class="result-value" id="fixed-total">3100 €</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Financial Summary -->
         <div class="summary-card">
-            <h2>📊 Résumé de Production</h2>
+            <h2>💰 Analyse Financière Complète</h2>
+            
             <div class="summary-grid">
                 <div class="summary-item">
-                    <div class="summary-label">Coût Starter Deck</div>
-                    <div class="summary-value" id="summary-sd">7.75 €</div>
+                    <div class="summary-label">Chiffre d'Affaires (CA)</div>
+                    <div class="summary-value" id="summary-ca">9979 €</div>
                 </div>
                 <div class="summary-item">
-                    <div class="summary-label">Coût Moyen Booster</div>
-                    <div class="summary-value" id="summary-booster">1.20 €</div>
+                    <div class="summary-label">Coût de Production</div>
+                    <div class="summary-value" id="summary-prod-cost">3175 €</div>
                 </div>
                 <div class="summary-item">
-                    <div class="summary-label">Production Totale</div>
-                    <div class="summary-value" id="summary-total">2397.75 €</div>
+                    <div class="summary-label">Marge Brute</div>
+                    <div class="summary-value" id="summary-gross-margin">6804 €</div>
+                    <div style="font-size: 1.2em; margin-top: 5px;" id="summary-gross-margin-percent">68.2%</div>
                 </div>
                 <div class="summary-item">
-                    <div class="summary-label">Marge Suggérée (×2.5)</div>
-                    <div class="summary-value" id="summary-margin">5994.38 €</div>
+                    <div class="summary-label">Bénéfice Net</div>
+                    <div class="summary-value" id="summary-net-profit">3704 €</div>
+                    <div style="font-size: 1.2em; margin-top: 5px;" id="summary-net-margin-percent">37.1%</div>
+                </div>
+            </div>
+            
+            <div class="breakdown" style="margin-top: 30px; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                <h3 style="margin-bottom: 15px;">📈 Détail du Calcul</h3>
+                <div class="breakdown-item">
+                    <span>CA Starter Decks:</span>
+                    <span id="ca-sd-detail">1999 €</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>CA Boosters:</span>
+                    <span id="ca-b-detail">7980 €</span>
+                </div>
+                <div class="breakdown-item total">
+                    <span>Chiffre d'Affaires Total:</span>
+                    <span id="ca-total-detail">9979 €</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>- Coût Production SD:</span>
+                    <span id="cost-sd-detail">775 €</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>- Coût Production Boosters:</span>
+                    <span id="cost-b-detail">2400 €</span>
+                </div>
+                <div class="breakdown-item total">
+                    <span>= Marge Brute:</span>
+                    <span id="gross-margin-detail">6804 €</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>- Coûts Fixes:</span>
+                    <span id="fixed-costs-detail">3100 €</span>
+                </div>
+                <div class="breakdown-item total" style="background: rgba(255,255,255,0.2); padding: 10px; border-radius: 5px;">
+                    <span><strong>= Bénéfice Net:</strong></span>
+                    <span><strong id="net-profit-detail">3704 €</strong></span>
                 </div>
             </div>
             
             <!-- Bar Chart -->
             <div class="chart-container">
-                <div class="chart-title">Visualisation des Coûts</div>
+                <div class="chart-title">Visualisation Financière</div>
                 <div class="bar-chart" id="cost-chart">
                     <div class="chart-grid-line" style="bottom: 20%;"></div>
                     <div class="chart-grid-line" style="bottom: 40%;"></div>
@@ -517,31 +646,38 @@
                     <div class="chart-grid-line" style="bottom: 80%;"></div>
                     
                     <div class="bar-group">
-                        <div class="bar" id="bar-sd" style="height: 50px;">
-                            <span class="bar-value">7.75 €</span>
+                        <div class="bar" id="bar-ca" style="height: 200px; background: linear-gradient(180deg, rgba(46,213,115,0.9) 0%, rgba(46,213,115,0.5) 100%);">
+                            <span class="bar-value">9979 €</span>
                         </div>
-                        <div class="bar-label">Starter Deck</div>
+                        <div class="bar-label">Chiffre d'Affaires</div>
                     </div>
                     
                     <div class="bar-group">
-                        <div class="bar" id="bar-booster" style="height: 30px;">
-                            <span class="bar-value">1.20 €</span>
+                        <div class="bar" id="bar-prod-cost" style="height: 80px; background: linear-gradient(180deg, rgba(255,71,87,0.9) 0%, rgba(255,71,87,0.5) 100%);">
+                            <span class="bar-value">3175 €</span>
                         </div>
-                        <div class="bar-label">Booster Unitaire</div>
+                        <div class="bar-label">Coût Production</div>
                     </div>
                     
                     <div class="bar-group">
-                        <div class="bar" id="bar-total" style="height: 180px;">
-                            <span class="bar-value">2398 €</span>
+                        <div class="bar" id="bar-gross" style="height: 150px; background: linear-gradient(180deg, rgba(0,123,255,0.9) 0%, rgba(0,123,255,0.5) 100%);">
+                            <span class="bar-value">6804 €</span>
                         </div>
-                        <div class="bar-label">Production Totale</div>
+                        <div class="bar-label">Marge Brute</div>
                     </div>
                     
                     <div class="bar-group">
-                        <div class="bar" id="bar-margin" style="height: 220px;">
-                            <span class="bar-value">5994 €</span>
+                        <div class="bar" id="bar-fixed" style="height: 70px; background: linear-gradient(180deg, rgba(255,193,7,0.9) 0%, rgba(255,193,7,0.5) 100%);">
+                            <span class="bar-value">3100 €</span>
                         </div>
-                        <div class="bar-label">Prix de Vente (×2.5)</div>
+                        <div class="bar-label">Coûts Fixes</div>
+                    </div>
+                    
+                    <div class="bar-group">
+                        <div class="bar" id="bar-net" style="height: 90px; background: linear-gradient(180deg, rgba(76,175,80,0.9) 0%, rgba(76,175,80,0.5) 100%);">
+                            <span class="bar-value">3704 €</span>
+                        </div>
+                        <div class="bar-label">Bénéfice Net</div>
                     </div>
                 </div>
             </div>
@@ -557,44 +693,48 @@
             document.getElementById(id).value = value;
         }
         
-        function updateChart(sdTotal, avgBoosterCost, totalProduction, margin) {
+        function updateChart(ca, prodCost, grossMargin, fixedCosts, netProfit) {
             // Calculate relative heights for the bars
-            const maxValue = Math.max(sdTotal, avgBoosterCost * 10, totalProduction, margin);
+            const maxValue = Math.max(ca, prodCost, grossMargin, fixedCosts, netProfit);
             const chartHeight = 230; // Maximum height in pixels
             
             // Update bar heights and values
-            const sdBar = document.getElementById('bar-sd');
-            const boosterBar = document.getElementById('bar-booster');
-            const totalBar = document.getElementById('bar-total');
-            const marginBar = document.getElementById('bar-margin');
+            const caBar = document.getElementById('bar-ca');
+            const prodCostBar = document.getElementById('bar-prod-cost');
+            const grossBar = document.getElementById('bar-gross');
+            const fixedBar = document.getElementById('bar-fixed');
+            const netBar = document.getElementById('bar-net');
             
             // Calculate proportional heights
-            sdBar.style.height = Math.max(20, (sdTotal / maxValue) * chartHeight) + 'px';
-            sdBar.querySelector('.bar-value').textContent = sdTotal.toFixed(2) + ' €';
+            caBar.style.height = Math.max(20, (ca / maxValue) * chartHeight) + 'px';
+            caBar.querySelector('.bar-value').textContent = Math.round(ca) + ' €';
             
-            boosterBar.style.height = Math.max(20, (avgBoosterCost * 10 / maxValue) * chartHeight) + 'px';
-            boosterBar.querySelector('.bar-value').textContent = avgBoosterCost.toFixed(2) + ' €';
+            prodCostBar.style.height = Math.max(20, (prodCost / maxValue) * chartHeight) + 'px';
+            prodCostBar.querySelector('.bar-value').textContent = Math.round(prodCost) + ' €';
             
-            totalBar.style.height = Math.max(20, (totalProduction / maxValue) * chartHeight) + 'px';
-            totalBar.querySelector('.bar-value').textContent = Math.round(totalProduction) + ' €';
+            grossBar.style.height = Math.max(20, (grossMargin / maxValue) * chartHeight) + 'px';
+            grossBar.querySelector('.bar-value').textContent = Math.round(grossMargin) + ' €';
             
-            marginBar.style.height = Math.max(20, (margin / maxValue) * chartHeight) + 'px';
-            marginBar.querySelector('.bar-value').textContent = Math.round(margin) + ' €';
+            fixedBar.style.height = Math.max(20, (fixedCosts / maxValue) * chartHeight) + 'px';
+            fixedBar.querySelector('.bar-value').textContent = Math.round(fixedCosts) + ' €';
+            
+            netBar.style.height = Math.max(20, (netProfit / maxValue) * chartHeight) + 'px';
+            netBar.querySelector('.bar-value').textContent = Math.round(netProfit) + ' €';
         }
         
         function calculate() {
             // Get cost parameters
-            const costNormal = parseFloat(document.getElementById('cost-normal').value);
-            const costHolo = parseFloat(document.getElementById('cost-holo').value);
-            const costNFC = parseFloat(document.getElementById('cost-nfc').value);
+            const costNormal = parseFloat(document.getElementById('cost-normal').value) || 0;
+            const costHolo = parseFloat(document.getElementById('cost-holo').value) || 0;
+            const costNFC = parseFloat(document.getElementById('cost-nfc').value) || 0;
             
             // Calculate Starter Deck
-            const sdCommonQty = parseInt(document.getElementById('sd-common-qty').value);
-            const sdUncommonQty = parseInt(document.getElementById('sd-uncommon-qty').value);
-            const sdRareQty = parseInt(document.getElementById('sd-rare-qty').value);
-            const sdRareHoloQty = parseInt(document.getElementById('sd-rare-holo-qty').value);
-            const sdUltrarareQty = parseInt(document.getElementById('sd-ultrarare-qty').value);
-            const sdPackaging = parseFloat(document.getElementById('sd-packaging').value);
+            const sdCommonQty = parseInt(document.getElementById('sd-common-qty').value) || 0;
+            const sdUncommonQty = parseInt(document.getElementById('sd-uncommon-qty').value) || 0;
+            const sdRareQty = parseInt(document.getElementById('sd-rare-qty').value) || 0;
+            const sdRareHoloQty = parseInt(document.getElementById('sd-rare-holo-qty').value) || 0;
+            const sdUltrarareQty = parseInt(document.getElementById('sd-ultrarare-qty').value) || 0;
+            const sdPackaging = parseFloat(document.getElementById('sd-packaging').value) || 0;
             
             const sdCommonCost = sdCommonQty * costNormal;
             const sdUncommonCost = sdUncommonQty * costNormal;
@@ -636,10 +776,10 @@
             document.getElementById('sd-breakdown').innerHTML = sdBreakdown;
             
             // Calculate Boosters
-            const bNormalQty = parseInt(document.getElementById('b-normal-qty').value);
-            const bNfcRatio = parseInt(document.getElementById('b-nfc-ratio').value);
-            const bPackaging = parseFloat(document.getElementById('b-packaging').value);
-            const bQuantity = parseInt(document.getElementById('b-quantity').value);
+            const bNormalQty = parseInt(document.getElementById('b-normal-qty').value) || 0;
+            const bNfcRatio = parseInt(document.getElementById('b-nfc-ratio').value) || 1;
+            const bPackaging = parseFloat(document.getElementById('b-packaging').value) || 0;
+            const bQuantity = parseInt(document.getElementById('b-quantity').value) || 0;
             
             // Booster without NFC
             const boosterWithoutNFC = (bNormalQty * costNormal) + (costNormal + costHolo) + bPackaging;
@@ -658,18 +798,59 @@
             document.getElementById('b-qty-display').textContent = bQuantity;
             document.getElementById('b-total').textContent = totalBoostersCost.toFixed(0) + ' €';
             
-            // Calculate totals
-            const totalProduction = sdTotal + totalBoostersCost;
-            const margin = totalProduction * 2.5;
+            // Calculate Sales & Financial Analysis
+            const saleSdPrice = parseFloat(document.getElementById('sale-sd-price').value) || 0;
+            const saleSdQty = parseInt(document.getElementById('sale-sd-qty').value) || 0;
+            const saleBPrice = parseFloat(document.getElementById('sale-b-price').value) || 0;
+            const saleBQty = parseInt(document.getElementById('sale-b-qty').value) || 0;
             
-            // Update Summary
-            document.getElementById('summary-sd').textContent = sdTotal.toFixed(2) + ' €';
-            document.getElementById('summary-booster').textContent = avgBoosterCost.toFixed(2) + ' €';
-            document.getElementById('summary-total').textContent = totalProduction.toFixed(2) + ' €';
-            document.getElementById('summary-margin').textContent = margin.toFixed(2) + ' €';
+            // Calculate CA (Chiffre d'Affaires)
+            const caSd = saleSdPrice * saleSdQty;
+            const caBoosters = saleBPrice * saleBQty;
+            const caTotal = caSd + caBoosters;
+            
+            // Calculate Production Costs
+            const prodCostSd = sdTotal * saleSdQty;
+            const prodCostBoosters = avgBoosterCost * saleBQty;
+            const totalProdCost = prodCostSd + prodCostBoosters;
+            
+            // Calculate Fixed Costs
+            const fixedRent = parseFloat(document.getElementById('fixed-rent').value) || 0;
+            const fixedSalaries = parseFloat(document.getElementById('fixed-salaries').value) || 0;
+            const fixedMarketing = parseFloat(document.getElementById('fixed-marketing').value) || 0;
+            const fixedLogistics = parseFloat(document.getElementById('fixed-logistics').value) || 0;
+            const fixedOther = parseFloat(document.getElementById('fixed-other').value) || 0;
+            const totalFixedCosts = fixedRent + fixedSalaries + fixedMarketing + fixedLogistics + fixedOther;
+            
+            // Calculate Margins
+            const grossMargin = caTotal - totalProdCost;
+            const grossMarginPercent = caTotal > 0 ? (grossMargin / caTotal) * 100 : 0;
+            const netProfit = grossMargin - totalFixedCosts;
+            const netMarginPercent = caTotal > 0 ? (netProfit / caTotal) * 100 : 0;
+            
+            // Update Fixed Costs Display
+            document.getElementById('fixed-total').textContent = totalFixedCosts.toFixed(0) + ' €';
+            
+            // Update Financial Summary
+            document.getElementById('summary-ca').textContent = caTotal.toFixed(0) + ' €';
+            document.getElementById('summary-prod-cost').textContent = totalProdCost.toFixed(0) + ' €';
+            document.getElementById('summary-gross-margin').textContent = grossMargin.toFixed(0) + ' €';
+            document.getElementById('summary-gross-margin-percent').textContent = grossMarginPercent.toFixed(1) + '%';
+            document.getElementById('summary-net-profit').textContent = netProfit.toFixed(0) + ' €';
+            document.getElementById('summary-net-margin-percent').textContent = netMarginPercent.toFixed(1) + '%';
+            
+            // Update Detailed Breakdown
+            document.getElementById('ca-sd-detail').textContent = caSd.toFixed(0) + ' €';
+            document.getElementById('ca-b-detail').textContent = caBoosters.toFixed(0) + ' €';
+            document.getElementById('ca-total-detail').textContent = caTotal.toFixed(0) + ' €';
+            document.getElementById('cost-sd-detail').textContent = prodCostSd.toFixed(0) + ' €';
+            document.getElementById('cost-b-detail').textContent = prodCostBoosters.toFixed(0) + ' €';
+            document.getElementById('gross-margin-detail').textContent = grossMargin.toFixed(0) + ' €';
+            document.getElementById('fixed-costs-detail').textContent = totalFixedCosts.toFixed(0) + ' €';
+            document.getElementById('net-profit-detail').textContent = netProfit.toFixed(0) + ' €';
             
             // Update Chart
-            updateChart(sdTotal, avgBoosterCost, totalProduction, margin);
+            updateChart(caTotal, totalProdCost, grossMargin, totalFixedCosts, netProfit);
         }
         
         function loadScenario(type) {
@@ -687,7 +868,16 @@
                     'b-quantity': 2000,
                     'cost-normal': 0.08,
                     'cost-holo': 0.20,
-                    'cost-nfc': 0.30
+                    'cost-nfc': 0.30,
+                    'sale-sd-price': 19.99,
+                    'sale-sd-qty': 100,
+                    'sale-b-price': 3.99,
+                    'sale-b-qty': 2000,
+                    'fixed-rent': 500,
+                    'fixed-salaries': 2000,
+                    'fixed-marketing': 300,
+                    'fixed-logistics': 200,
+                    'fixed-other': 100
                 },
                 'premium': {
                     'sd-common-qty': 25,
@@ -702,7 +892,16 @@
                     'b-quantity': 1000,
                     'cost-normal': 0.10,
                     'cost-holo': 0.25,
-                    'cost-nfc': 0.40
+                    'cost-nfc': 0.40,
+                    'sale-sd-price': 29.99,
+                    'sale-sd-qty': 100,
+                    'sale-b-price': 5.99,
+                    'sale-b-qty': 1000,
+                    'fixed-rent': 800,
+                    'fixed-salaries': 3000,
+                    'fixed-marketing': 500,
+                    'fixed-logistics': 300,
+                    'fixed-other': 200
                 },
                 'budget': {
                     'sd-common-qty': 35,
@@ -717,7 +916,16 @@
                     'b-quantity': 5000,
                     'cost-normal': 0.06,
                     'cost-holo': 0.15,
-                    'cost-nfc': 0.25
+                    'cost-nfc': 0.25,
+                    'sale-sd-price': 14.99,
+                    'sale-sd-qty': 150,
+                    'sale-b-price': 2.99,
+                    'sale-b-qty': 5000,
+                    'fixed-rent': 300,
+                    'fixed-salaries': 1500,
+                    'fixed-marketing': 200,
+                    'fixed-logistics': 150,
+                    'fixed-other': 50
                 }
             };
             
@@ -749,7 +957,16 @@
                 'b-quantity': document.getElementById('b-quantity').value,
                 'cost-normal': document.getElementById('cost-normal').value,
                 'cost-holo': document.getElementById('cost-holo').value,
-                'cost-nfc': document.getElementById('cost-nfc').value
+                'cost-nfc': document.getElementById('cost-nfc').value,
+                'sale-sd-price': document.getElementById('sale-sd-price').value,
+                'sale-sd-qty': document.getElementById('sale-sd-qty').value,
+                'sale-b-price': document.getElementById('sale-b-price').value,
+                'sale-b-qty': document.getElementById('sale-b-qty').value,
+                'fixed-rent': document.getElementById('fixed-rent').value,
+                'fixed-salaries': document.getElementById('fixed-salaries').value,
+                'fixed-marketing': document.getElementById('fixed-marketing').value,
+                'fixed-logistics': document.getElementById('fixed-logistics').value,
+                'fixed-other': document.getElementById('fixed-other').value
             };
             
             const jsonStr = JSON.stringify(config, null, 2);
