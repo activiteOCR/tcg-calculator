@@ -441,6 +441,14 @@
                 </div>
                 
                 <div class="input-group">
+                    <label>Cartes Rares (holo) par Booster</label>
+                    <div class="input-wrapper">
+                        <input type="range" class="range-slider" id="b-rare-holo-qty" min="0" max="5" value="1" oninput="updateValue('b-rare-holo-qty', this.value); calculate()">
+                        <input type="number" id="b-rare-holo-qty-num" min="0" max="5" value="1" oninput="updateSlider('b-rare-holo-qty', this.value); calculate()">
+                    </div>
+                </div>
+                
+                <div class="input-group">
                     <label>Ratio Boosters avec NFC (1 sur X)</label>
                     <div class="input-wrapper">
                         <input type="range" class="range-slider" id="b-nfc-ratio" min="2" max="10" value="4" oninput="updateValue('b-nfc-ratio', this.value); calculate()">
@@ -459,8 +467,8 @@
                 <div class="input-group">
                     <label>Quantité de Boosters à Produire</label>
                     <div class="input-wrapper">
-                        <input type="range" class="range-slider" id="b-quantity" min="100" max="10000" step="100" value="2000" oninput="updateValue('b-quantity', this.value); calculate()">
-                        <input type="number" id="b-quantity-num" min="100" max="10000" step="100" value="2000" oninput="updateSlider('b-quantity', this.value); calculate()">
+                        <input type="range" class="range-slider" id="b-quantity" min="100" max="1000000" step="1000" value="2000" oninput="updateValue('b-quantity', this.value); calculate()">
+                        <input type="number" id="b-quantity-num" min="100" max="1000000" step="100" value="2000" oninput="updateSlider('b-quantity', this.value); calculate()">
                     </div>
                 </div>
                 
@@ -502,8 +510,8 @@
                 <div class="input-group">
                     <label>Quantité Starter Decks Vendus</label>
                     <div class="input-wrapper">
-                        <input type="range" class="range-slider" id="sale-sd-qty" min="0" max="1000" step="10" value="100" oninput="updateValue('sale-sd-qty', this.value); calculate()">
-                        <input type="number" id="sale-sd-qty-num" min="0" max="1000" value="100" oninput="updateSlider('sale-sd-qty', this.value); calculate()">
+                        <input type="range" class="range-slider" id="sale-sd-qty" min="0" max="1000000" step="1000" value="100" oninput="updateValue('sale-sd-qty', this.value); calculate()">
+                        <input type="number" id="sale-sd-qty-num" min="0" max="1000000" value="100" oninput="updateSlider('sale-sd-qty', this.value); calculate()">
                     </div>
                 </div>
                 
@@ -518,8 +526,8 @@
                 <div class="input-group">
                     <label>Quantité Boosters Vendus</label>
                     <div class="input-wrapper">
-                        <input type="range" class="range-slider" id="sale-b-qty" min="0" max="10000" step="100" value="2000" oninput="updateValue('sale-b-qty', this.value); calculate()">
-                        <input type="number" id="sale-b-qty-num" min="0" max="10000" value="2000" oninput="updateSlider('sale-b-qty', this.value); calculate()">
+                        <input type="range" class="range-slider" id="sale-b-qty" min="0" max="1000000" step="1000" value="2000" oninput="updateValue('sale-b-qty', this.value); calculate()">
+                        <input type="number" id="sale-b-qty-num" min="0" max="1000000" value="2000" oninput="updateSlider('sale-b-qty', this.value); calculate()">
                     </div>
                 </div>
             </div>
@@ -777,15 +785,16 @@
             
             // Calculate Boosters
             const bNormalQty = parseInt(document.getElementById('b-normal-qty').value) || 0;
+            const bRareHoloQty = parseInt(document.getElementById('b-rare-holo-qty').value) || 0;
             const bNfcRatio = parseInt(document.getElementById('b-nfc-ratio').value) || 1;
             const bPackaging = parseFloat(document.getElementById('b-packaging').value) || 0;
             const bQuantity = parseInt(document.getElementById('b-quantity').value) || 0;
             
             // Booster without NFC
-            const boosterWithoutNFC = (bNormalQty * costNormal) + (costNormal + costHolo) + bPackaging;
+            const boosterWithoutNFC = (bNormalQty * costNormal) + (bRareHoloQty * (costNormal + costHolo)) + bPackaging;
             
-            // Booster with NFC
-            const boosterWithNFC = (bNormalQty * costNormal) + (costNormal + costHolo + costNFC) + bPackaging;
+            // Booster with NFC (remplace une carte rare holo par une ultra-rare avec NFC)
+            const boosterWithNFC = (bNormalQty * costNormal) + ((bRareHoloQty - 1) * (costNormal + costHolo)) + (costNormal + costHolo + costNFC) + bPackaging;
             
             // Average cost
             const avgBoosterCost = ((boosterWithoutNFC * (bNfcRatio - 1)) + boosterWithNFC) / bNfcRatio;
@@ -863,6 +872,7 @@
                     'sd-ultrarare-qty': 1,
                     'sd-packaging': 2.05,
                     'b-normal-qty': 9,
+                    'b-rare-holo-qty': 1,
                     'b-nfc-ratio': 4,
                     'b-packaging': 0.12,
                     'b-quantity': 2000,
@@ -887,6 +897,7 @@
                     'sd-ultrarare-qty': 2,
                     'sd-packaging': 3.50,
                     'b-normal-qty': 8,
+                    'b-rare-holo-qty': 2,
                     'b-nfc-ratio': 3,
                     'b-packaging': 0.20,
                     'b-quantity': 1000,
@@ -911,6 +922,7 @@
                     'sd-ultrarare-qty': 0,
                     'sd-packaging': 1.50,
                     'b-normal-qty': 10,
+                    'b-rare-holo-qty': 1,
                     'b-nfc-ratio': 8,
                     'b-packaging': 0.08,
                     'b-quantity': 5000,
@@ -952,6 +964,7 @@
                 'sd-ultrarare-qty': document.getElementById('sd-ultrarare-qty').value,
                 'sd-packaging': document.getElementById('sd-packaging').value,
                 'b-normal-qty': document.getElementById('b-normal-qty').value,
+                'b-rare-holo-qty': document.getElementById('b-rare-holo-qty').value,
                 'b-nfc-ratio': document.getElementById('b-nfc-ratio').value,
                 'b-packaging': document.getElementById('b-packaging').value,
                 'b-quantity': document.getElementById('b-quantity').value,
